@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sierra Chart Study Prompt Builder</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0f1117;
+    color: #e0e0e0;
+    min-height: 100vh;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    padding: 32px 40px;
+    border-bottom: 3px solid #f4a940;
+    text-align: center;
+  }
+
+  .header h1 {
+    font-size: 32px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  .header p {
+    color: #999;
+    font-size: 14px;
+    margin-top: 6px;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px 20px;
+  }
+
+  /* --- Section --- */
+  .section {
+    background: #1a1d28;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #2a2d3a;
+    overflow: hidden;
+  }
+
+  .section-header {
+    background: #22253a;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .section-header:hover { background: #282b42; }
+
+  .section-num {
+    background: #f4a940;
+    color: #1a1a1a;
+    font-weight: 800;
+    font-size: 12px;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    flex: 1;
+  }
+
+  .section-toggle {
+    color: #666;
+    font-size: 18px;
+    transition: transform 0.2s;
+  }
+
+  .section.collapsed .section-body { display: none; }
+  .section.collapsed .section-toggle { transform: rotate(-90deg); }
+
+  .section-body {
+    padding: 20px;
+  }
+
+  /* --- Form Fields --- */
+  .field {
+    margin-bottom: 16px;
+  }
+
+  .field:last-child { margin-bottom: 0; }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #f4a940;
+    margin-bottom: 5px;
+  }
+
+  .field .hint {
+    font-size: 11px;
+    color: #666;
+    margin-bottom: 5px;
+  }
+
+  .field input[type="text"],
+  .field input[type="number"],
+  .field textarea,
+  .field select {
+    width: 100%;
+    background: #12141c;
+    border: 1px solid #2a2d3a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #e0e0e0;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus {
+    border-color: #f4a940;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 80px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    line-height: 1.6;
+  }
+
+  .field select {
+    cursor: pointer;
+  }
+
+  .field select option {
+    background: #1a1d28;
+    color: #e0e0e0;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* --- Dynamic Input Rows --- */
+  .input-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .input-table th {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+    padding: 6px 4px;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .input-table td {
+    padding: 3px 4px;
+  }
+
+  .input-table input,
+  .input-table select {
+    width: 100%;
+    background: #12141c;
+    border: 1px solid #2a2d3a;
+    border-radius: 6px;
+    padding: 7px 8px;
+    color: #e0e0e0;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    outline: none;
+  }
+
+  .input-table input:focus,
+  .input-table select:focus {
+    border-color: #f4a940;
+  }
+
+  .btn-row {
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-add, .btn-remove {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn-add {
+    background: #2a7de1;
+    color: #fff;
+  }
+
+  .btn-add:hover { background: #3a8df1; }
+
+  .btn-remove {
+    background: #3a2020;
+    color: #d94444;
+  }
+
+  .btn-remove:hover { background: #4a2a2a; }
+
+  /* --- Generate Button --- */
+  .generate-bar {
+    position: sticky;
+    bottom: 0;
+    background: linear-gradient(0deg, #0f1117 60%, transparent);
+    padding: 20px 0 30px;
+    text-align: center;
+  }
+
+  .btn-generate {
+    background: linear-gradient(135deg, #e07a2f, #f4a940);
+    color: #1a1a1a;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 14px 48px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 20px rgba(244, 169, 64, 0.3);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+
+  .btn-generate:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 28px rgba(244, 169, 64, 0.4);
+  }
+
+  .btn-generate:active { transform: translateY(0); }
+
+  /* --- Output Modal --- */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: #1a1d28;
+    border-radius: 14px;
+    border: 1px solid #2a2d3a;
+    max-width: 850px;
+    width: 100%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid #2a2d3a;
+  }
+
+  .modal-header h2 {
+    font-size: 17px;
+    color: #fff;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-copy, .btn-close {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn-copy {
+    background: #3a9e3a;
+    color: #fff;
+  }
+
+  .btn-copy:hover { background: #4ab84a; }
+  .btn-copy.copied { background: #2a7de1; }
+
+  .btn-close {
+    background: #2a2d3a;
+    color: #999;
+  }
+
+  .btn-close:hover { background: #3a3d4a; }
+
+  .modal-body {
+    padding: 20px 24px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .modal-body pre {
+    background: #12141c;
+    border-radius: 10px;
+    padding: 20px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #ccc;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  /* --- Checkbox/Radio group --- */
+  .option-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .option-btn {
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: 1px solid #2a2d3a;
+    background: #12141c;
+    color: #999;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .option-btn:hover { border-color: #555; color: #ccc; }
+  .option-btn.active {
+    border-color: #f4a940;
+    background: #2a2210;
+    color: #f4a940;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Sierra Chart Study Prompt Builder</h1>
+  <p>Fill in the fields. Hit Generate. Copy the prompt. Paste into Claude.</p>
+</div>
+
+<div class="container">
+
+  <!-- ===== 1. WHAT IT DOES ===== -->
+  <div class="section" id="sec-purpose">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-num">1</div>
+      <div class="section-title">What This Study Does</div>
+      <div class="section-toggle">&#9660;</div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Description</label>
+        <div class="hint">1-3 sentences. Be specific about what it calculates and shows.</div>
+        <textarea id="purpose" placeholder="e.g. This study calculates a 14-period ATR and plots upper/lower bands around VWAP at 1x and 2x ATR distance. Bands reset at each new trading session."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 2. STUDY SETUP ===== -->
+  <div class="section" id="sec-setup">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-num">2</div>
+      <div class="section-title">Study Setup</div>
+      <div class="section-toggle">&#9660;</div>
+    </div>
+    <div class="section-body">
+      <div class="row">
+        <div class="field">
+          <label>Study Name</label>
+          <input type="text" id="studyName" placeholder="e.g. Custom VWAP ATR Bands">
+        </div>
+        <div class="field">
+          <label>DLL Name</label>
+          <input type="text" id="dllName" placeholder="e.g. MyStudies">
+        </div>
+      </div>
+      <div class="row-3">
+        <div class="field">
+          <label>Custom Study ID</label>
+          <input type="number" id="studyId" placeholder="10000+" min="10000">
+        </div>
+        <div class="field">
+          <label>AutoLoop</label>
+          <select id="autoLoop">
+            <option value="Yes">Yes (default)</option>
+            <option value="No">No (manual loop)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Graph Region</label>
+          <select id="graphRegion">
+            <option value="0">0 - Overlay on price chart</option>
+            <option value="1">1 - Separate pane</option>
+            <option value="2">2 - Second separate pane</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Update Frequency</label>
+          <select id="updateFreq">
+            <option value="Bar close only">Bar close only</option>
+            <option value="Every tick (real-time)">Every tick (real-time)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>SC Version Target</label>
+          <input type="text" id="scVersion" placeholder="e.g. 2600+">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 3. USER INPUTS ===== -->
+  <div class="section" id="sec-inputs">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-num">3</div>
+      <div class="section-title">User-Configurable Inputs</div>
+      <div class="section-toggle">&#9660;</div>
+    </div>
+    <div class="section-body">
+      <div class="hint" style="margin-bottom:10px;">Parameters the user can adjust in Sierra Chart's study settings.</div>
+      <table class="input-table" id="inputsTable">
+        <thead>
+          <tr>
+            <th style="width:30px">#</th>
+            <th>Name</th>
+            <th style="width:110px">Type</th>
+            <th style="width:80px">Default</th>
+            <th style="width:90px">Range</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="inputsBody">
+          <tr>
+            <td style="color:#f4a940;font-weight:700;font-size:12px;">0</td>
+            <td><input type="text" placeholder="e.g. Period"></td>
+            <td><select>
+              <option value="int">int</option>
+              <option value="float">float</option>
+              <option value="bool">bool</option>
+              <option value="color">color</option>
+              <option value="InputDataIndex">InputDataIndex</option>
+              <option value="StudySubgraphRef">StudySubgraphRef</option>
+              <option value="string">string</option>
+            </select></td>
+            <td><input type="text" placeholder="14"></td>
+            <td><input type="text" placeholder="1-500"></td>
+            <td><input type="text" placeholder="optional"></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="btn-row">
+        <button class="btn-add" onclick="addInputRow()">+ Add Input</button>
+        <button class="btn-remove" onclick="removeInputRow()">- Remove Last</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 4. DATA SOURCES ===== -->
+  <div class="section" id="sec-data">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-num">4</div>
+      <div class="section-title">Data Sources</div>
+      <div class="section-toggle">&#9660;</div>
+    </div>
+    <div class="section-body">
+      <div class="row">
+        <div class="field">
+          <label>Primary Price Source</label>
+          <select id="priceSource">
+            <option value="SC_LAST">SC_LAST (Close)</option>
+            <option value="SC_OPEN">SC_OPEN</option>
+            <option value="SC_HIGH">SC_HIGH</option>
+            <option value="SC_LOW">SC_LOW</option>
+            <option value="SC_OHLC_AVG">SC_OHLC_AVG</option>
+            <option value="SC_HLC_AVG">SC_HLC_AVG</option>
+            <option value="SC_HL_AVG">SC_HL_AVG</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Volume Data Needed</label>
+          <select id="volumeNeeded">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Uses Another Study's Output as Input?</label>
+        <input type="text" id="otherStudy" placeholder="No, or describe: e.g. Takes Subgraph 0 of Volume Profile">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>References Another Chart?</label>
+          <input type="text" id="otherChart" placeholder="No, or describe which chart/data">
+        </div>
+        <div class="field">
+          <label>Session Reset</label>
+          <select id="sessionReset">
+            <option value="No">No (continuous)</option>
+            <option value="Yes - reset at session start">Yes - reset at session start</option>
+            <option value="Yes - custom reset time">Yes - custom reset time</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 5. CALCULATION LOGIC ===== -->
+  <div class="section" id="sec-logic">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-num">5</div>
+      <div class="section-title">Calculation Logic</div>
+      <div class="section-toggle">&#9660;</div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Step-by-Step Calculations</label>
+        <div class="hint">Write every step. Be exact with the math. Name known indicators precisely (e.g. "Welles Wilder RSI" not just "RSI").</div>
+        <textarea id="calcSteps" style="min-height:140px;" placeholder="Step 1: Calculate 14-period SMA of Close
+Step 2: Calculate Standard Deviation of Close over same 14 periods
+Step 3: Upper Band = SMA + (2.0 * StdDev)
+Step 4: Lower Band = SMA - (2.0 * StdDev)
+Step 5: If Close > Upper Band, color bar green
+Step 6: If Close < Lower Band, color bar red"></textarea>
+      </div>
+      <div class="field">
+        <label>Conditions / Signals</label>
+        <div class="hint">Any cross, comparison, or trigger logic.</div>
+        <textarea id="conditions" style="min-height:60px;" placeholder="e.g. When fast MA crosses above slow MA, set signal = 1&#10;When RSI drops below 30, mark oversold"></textarea>
+      </div>
+      <div class="field">
+        <label>Edge Case Handling</label>
+        <textarea id="edgeCases" style="min-height:50px;" placeholder="e.g. Output 0 for bars before the lookback period is filled&#10;If denominator is 0, skip calculation for that bar"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 6. SUBGRAPHS ===== -->
+  <div class="section" id="sec-subgraphs">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-num">6</div>
+      <div class="section-title">Visual Output (Subgraphs)</div>
+      <div class="section-toggle">&#9660;</div>
+    </div>
+    <div class="section-body">
+      <table class="input-table" id="sgTable">
+        <thead>
+          <tr>
+            <th style="width:40px">SG#</th>
+            <th>Name</th>
+            <th style="width:130px">Draw Style</th>
+            <th style="width:90px">Color</th>
+            <th style="width:60px">Width</th>
+          </tr>
+        </thead>
+        <tbody id="sgBody">
+          <tr>
+            <td style="color:#f4a940;font-weight:700;font-size:12px;">SG0</td>
+            <td><input type="text" placeholder="e.g. Upper Band"></td>
+            <td><select>
+              <option value="DRAWSTYLE_LINE">LINE</option>
+              <option value="DRAWSTYLE_DASH">DASH</option>
+              <option value="DRAWSTYLE_POINT">POINT</option>
+              <option value="DRAWSTYLE_BAR">BAR</option>
+              <option value="DRAWSTYLE_STAIR">STAIR</option>
+              <option value="DRAWSTYLE_ARROW_UP">ARROW UP</option>
+              <option value="DRAWSTYLE_ARROW_DOWN">ARROW DOWN</option>
+              <option value="DRAWSTYLE_COLOR_BAR">COLOR BAR</option>
+              <option value="DRAWSTYLE_COLORBAR_HLC">COLOR BAR HLC</option>
+              <option value="DRAWSTYLE_HISTOGRAM">HISTOGRAM</option>
+              <option value="DRAWSTYLE_HIDDEN">HIDDEN (internal calc)</option>
+              <option value="DRAWSTYLE_IGNORE">IGNORE</option>
+              <option value="DRAWSTYLE_FILLTOP_TRANSPARENT">FILL TOP (transparent)</option>
+              <option value="DRAWSTYLE_FILLBOTTOM_TRANSPARENT">FILL BOTTOM (transparent)</option>
+            </select></td>
+            <td><input type="text" placeholder="Cyan"></td>
+            <td><input type="number" value="2" min="1" max="5"></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="btn-row">
+        <button class="btn-add" onclick="addSgRow()">+ Add Subgraph</button>
+        <button class="btn-remove" onclick="removeSgRow()">- Remove Last</button>
+      </div>
+      <div class="field" style="margin-top:16px;">
+        <label>Fill Between Subgraphs</label>
+        <input type="text" id="fillBetween" placeholder="No, or e.g. Fill between SG0 and SG1, 25% opacity cyan">
+      </div>
+      <div class="field">
+        <label>Color Price Bars</label>
+        <input type="text" id="colorBars" placeholder="No, or describe when and what color">
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 7. ALERTS ===== -->
+  <div class="section" id="sec-alerts">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-num">7</div>
+      <div class="section-title">Alerts</div>
+      <div class="section-toggle">&#9660;</div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Alert Conditions</label>
+        <textarea id="alerts" style="min-height:50px;" placeholder="None&#10;&#10;Or describe each:&#10;Alert when Close crosses above Upper Band - message: 'Breakout Above'&#10;Alert when RSI drops below 30 - message: 'Oversold'"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 8. TRADING ===== -->
+  <div class="section" id="sec-trading">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-num">8</div>
+      <div class="section-title">Trading / Order Management</div>
+      <div class="section-toggle">&#9660;</div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Trading Logic</label>
+        <textarea id="trading" style="min-height:50px;" placeholder="None - indicator only&#10;&#10;Or describe:&#10;Entry Long when: [condition]&#10;Entry Short when: [condition]&#10;Exit when: [condition]&#10;Order type: Market / Limit / Stop&#10;Position size: [how determined]"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 9. ADVANCED ===== -->
+  <div class="section" id="sec-advanced">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-num">9</div>
+      <div class="section-title">Advanced Options</div>
+      <div class="section-toggle">&#9660;</div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Persistent Variables</label>
+        <input type="text" id="persistVars" placeholder="None, or e.g. Need to persist running VWAP sum (float) and tick count (int)">
+      </div>
+      <div class="field">
+        <label>Extra Arrays for Intermediate Calcs</label>
+        <input type="text" id="extraArrays" placeholder="None, or e.g. SG5.Arrays[0] for running sum, SG5.Arrays[1] for count">
+      </div>
+      <div class="field">
+        <label>Any Reference Code to Base This On?</label>
+        <div class="hint">Paste a working study you want to extend or use as a starting point.</div>
+        <textarea id="refCode" style="min-height:60px;" placeholder="Paste existing .cpp code here if you have a base study to build from, otherwise leave empty"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GENERATE ===== -->
+  <div class="generate-bar">
+    <button class="btn-generate" onclick="generatePrompt()">GENERATE PROMPT</button>
+  </div>
+
+</div>
+
+<!-- ===== OUTPUT MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Your Prompt - Ready to Copy</h2>
+      <div class="modal-actions">
+        <button class="btn-copy" id="btnCopy" onclick="copyPrompt()">Copy to Clipboard</button>
+        <button class="btn-close" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <pre id="promptOutput"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- Section toggle ---
+  function toggleSection(header) {
+    header.parentElement.classList.toggle('collapsed');
+  }
+
+  // --- Dynamic input rows ---
+  let inputCount = 1;
+  function addInputRow() {
+    const tbody = document.getElementById('inputsBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="color:#f4a940;font-weight:700;font-size:12px;">${inputCount}</td>
+      <td><input type="text" placeholder="Name"></td>
+      <td><select>
+        <option value="int">int</option>
+        <option value="float">float</option>
+        <option value="bool">bool</option>
+        <option value="color">color</option>
+        <option value="InputDataIndex">InputDataIndex</option>
+        <option value="StudySubgraphRef">StudySubgraphRef</option>
+        <option value="string">string</option>
+      </select></td>
+      <td><input type="text" placeholder="value"></td>
+      <td><input type="text" placeholder="min-max"></td>
+      <td><input type="text" placeholder="optional"></td>`;
+    tbody.appendChild(tr);
+    inputCount++;
+  }
+
+  function removeInputRow() {
+    const tbody = document.getElementById('inputsBody');
+    if (tbody.rows.length > 1) {
+      tbody.deleteRow(tbody.rows.length - 1);
+      inputCount--;
+    }
+  }
+
+  // --- Dynamic subgraph rows ---
+  let sgCount = 1;
+  function addSgRow() {
+    const tbody = document.getElementById('sgBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="color:#f4a940;font-weight:700;font-size:12px;">SG${sgCount}</td>
+      <td><input type="text" placeholder="Name"></td>
+      <td><select>
+        <option value="DRAWSTYLE_LINE">LINE</option>
+        <option value="DRAWSTYLE_DASH">DASH</option>
+        <option value="DRAWSTYLE_POINT">POINT</option>
+        <option value="DRAWSTYLE_BAR">BAR</option>
+        <option value="DRAWSTYLE_STAIR">STAIR</option>
+        <option value="DRAWSTYLE_ARROW_UP">ARROW UP</option>
+        <option value="DRAWSTYLE_ARROW_DOWN">ARROW DOWN</option>
+        <option value="DRAWSTYLE_COLOR_BAR">COLOR BAR</option>
+        <option value="DRAWSTYLE_COLORBAR_HLC">COLOR BAR HLC</option>
+        <option value="DRAWSTYLE_HISTOGRAM">HISTOGRAM</option>
+        <option value="DRAWSTYLE_HIDDEN">HIDDEN (internal calc)</option>
+        <option value="DRAWSTYLE_IGNORE">IGNORE</option>
+        <option value="DRAWSTYLE_FILLTOP_TRANSPARENT">FILL TOP (transparent)</option>
+        <option value="DRAWSTYLE_FILLBOTTOM_TRANSPARENT">FILL BOTTOM (transparent)</option>
+      </select></td>
+      <td><input type="text" placeholder="Color"></td>
+      <td><input type="number" value="2" min="1" max="5"></td>`;
+    tbody.appendChild(tr);
+    sgCount++;
+  }
+
+  function removeSgRow() {
+    const tbody = document.getElementById('sgBody');
+    if (tbody.rows.length > 1) {
+      tbody.deleteRow(tbody.rows.length - 1);
+      sgCount--;
+    }
+  }
+
+  // --- Gather table data ---
+  function getInputRows() {
+    const rows = document.getElementById('inputsBody').rows;
+    let result = '';
+    for (let i = 0; i < rows.length; i++) {
+      const cells = rows[i].cells;
+      const name = cells[1].querySelector('input').value.trim();
+      const type = cells[2].querySelector('select').value;
+      const def = cells[3].querySelector('input').value.trim();
+      const range = cells[4].querySelector('input').value.trim();
+      const notes = cells[5].querySelector('input').value.trim();
+      if (name) {
+        result += `- Input ${i}: "${name}" | Type: ${type} | Default: ${def || '?'} | Range: ${range || 'N/A'}`;
+        if (notes) result += ` | ${notes}`;
+        result += '\n';
+      }
+    }
+    return result.trim();
+  }
+
+  function getSgRows() {
+    const rows = document.getElementById('sgBody').rows;
+    let result = '';
+    for (let i = 0; i < rows.length; i++) {
+      const cells = rows[i].cells;
+      const name = cells[1].querySelector('input').value.trim();
+      const style = cells[2].querySelector('select').value;
+      const color = cells[3].querySelector('input').value.trim();
+      const width = cells[4].querySelector('input').value.trim();
+      if (name) {
+        result += `- SG${i}: "${name}" | Style: ${style} | Color: ${color || '?'} | Width: ${width || '2'}\n`;
+      }
+    }
+    return result.trim();
+  }
+
+  // --- Generate the prompt ---
+  function generatePrompt() {
+    const v = id => (document.getElementById(id).value || '').trim();
+
+    let prompt = `Build me a complete, compilable Sierra Chart ACSIL custom study in a single .cpp file.\n\n`;
+
+    // Purpose
+    if (v('purpose')) {
+      prompt += `## WHAT THIS STUDY DOES\n${v('purpose')}\n\n`;
+    }
+
+    // Setup
+    prompt += `## STUDY SETUP\n`;
+    if (v('studyName')) prompt += `- Study Name: ${v('studyName')}\n`;
+    if (v('dllName')) prompt += `- DLL Name: ${v('dllName')}\n`;
+    if (v('studyId')) prompt += `- Custom Study ID: ${v('studyId')}\n`;
+    prompt += `- AutoLoop: ${v('autoLoop')}\n`;
+    prompt += `- Graph Region: ${v('graphRegion')}\n`;
+    prompt += `- Update On: ${v('updateFreq')}\n`;
+    if (v('scVersion')) prompt += `- SC Version: ${v('scVersion')}\n`;
+    prompt += '\n';
+
+    // Inputs
+    const inputs = getInputRows();
+    if (inputs) {
+      prompt += `## INPUTS (User-Configurable Parameters)\n${inputs}\n\n`;
+    }
+
+    // Data
+    prompt += `## DATA SOURCES\n`;
+    prompt += `- Price source: ${v('priceSource')}\n`;
+    prompt += `- Volume data needed: ${v('volumeNeeded')}\n`;
+    if (v('otherStudy') && v('otherStudy').toLowerCase() !== 'no') {
+      prompt += `- Uses another study as input: ${v('otherStudy')}\n`;
+    }
+    if (v('otherChart') && v('otherChart').toLowerCase() !== 'no') {
+      prompt += `- References another chart: ${v('otherChart')}\n`;
+    }
+    prompt += `- Session reset: ${v('sessionReset')}\n\n`;
+
+    // Logic
+    if (v('calcSteps')) {
+      prompt += `## CALCULATION LOGIC\n${v('calcSteps')}\n`;
+      if (v('conditions')) prompt += `\nConditions / Signals:\n${v('conditions')}\n`;
+      if (v('edgeCases')) prompt += `\nEdge cases:\n${v('edgeCases')}\n`;
+      prompt += '\n';
+    }
+
+    // Subgraphs
+    const sgs = getSgRows();
+    if (sgs) {
+      prompt += `## SUBGRAPHS (Visual Output)\n${sgs}\n`;
+      if (v('fillBetween') && v('fillBetween').toLowerCase() !== 'no') {
+        prompt += `- Fill: ${v('fillBetween')}\n`;
+      }
+      if (v('colorBars') && v('colorBars').toLowerCase() !== 'no') {
+        prompt += `- Color bars: ${v('colorBars')}\n`;
+      }
+      prompt += '\n';
+    }
+
+    // Alerts
+    if (v('alerts') && v('alerts').toLowerCase() !== 'none') {
+      prompt += `## ALERTS\n${v('alerts')}\n\n`;
+    }
+
+    // Trading
+    if (v('trading') && !v('trading').toLowerCase().startsWith('none')) {
+      prompt += `## TRADING / ORDER MANAGEMENT\n${v('trading')}\n\n`;
+    }
+
+    // Advanced
+    let hasAdvanced = false;
+    let advBlock = `## ADVANCED OPTIONS\n`;
+    if (v('persistVars') && v('persistVars').toLowerCase() !== 'none') {
+      advBlock += `- Persistent variables: ${v('persistVars')}\n`;
+      hasAdvanced = true;
+    }
+    if (v('extraArrays') && v('extraArrays').toLowerCase() !== 'none') {
+      advBlock += `- Extra arrays: ${v('extraArrays')}\n`;
+      hasAdvanced = true;
+    }
+    if (hasAdvanced) prompt += advBlock + '\n';
+
+    // Reference code
+    if (v('refCode')) {
+      prompt += `## REFERENCE CODE (build from this base)\n\`\`\`cpp\n${v('refCode')}\n\`\`\`\n\n`;
+    }
+
+    // Output requirements (always included)
+    prompt += `## OUTPUT REQUIREMENTS
+- Return a single complete .cpp file ready to compile
+- #include "SierraChart.h" at the top
+- SCDLLName("${v('dllName') || 'MyStudies'}") macro
+- SCSFExport function with complete sc.SetDefaults block
+- Comment every logic step so I can modify later
+- Handle bar 0 / insufficient data without crashing
+- Use Sierra Chart built-in functions where they exist (sc.SimpleMovAvg, sc.ExponentialMovAvg, sc.ATR, sc.RSI, sc.StdDev, etc.) instead of writing calculations from scratch`;
+
+    document.getElementById('promptOutput').textContent = prompt;
+    document.getElementById('modalOverlay').classList.add('show');
+  }
+
+  // --- Copy & Close ---
+  function copyPrompt() {
+    const text = document.getElementById('promptOutput').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('btnCopy');
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy to Clipboard';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+  }
+
+  // Close modal on overlay click
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // Close modal on Escape
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+  });
+</script>
+
+</body>
+</html>
